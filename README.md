@@ -295,7 +295,153 @@ Before installing Finamente, ensure your system meets the following minimum requ
 - **Text Editor**: VS Code, Sublime Text, or any preferred editor
 - **Database Client** (Optional): pgAdmin, DBeaver, or any PostgreSQL client for database management
 
-### Step-by-Step Installation Guide
+### 🤖 Automated Installation (Recommended)
+
+We provide automated installation scripts that handle all the setup steps, including:
+- ✅ OS detection and compatibility checks
+- ✅ Version verification for Python, Node.js, npm, PostgreSQL, and Git
+- ✅ Automatic virtual environment creation
+- ✅ Dependency installation
+- ✅ Configuration file generation
+
+#### Quick Start with Automated Scripts
+
+**For macOS and Linux:**
+```bash
+# Make the script executable (if needed)
+chmod +x install.sh
+
+# Run the installation script
+./install.sh
+```
+
+**For Windows (PowerShell - Recommended):**
+```powershell
+# Open PowerShell as Administrator (if required)
+# Set execution policy (if needed, run once)
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# Run the installation script
+.\install.ps1
+```
+
+**For Windows (Command Prompt - Alternative):**
+```cmd
+# Run the batch script
+install.bat
+```
+
+#### What the Scripts Do
+
+The installation scripts automatically:
+
+1. **System Checks**:
+   - Detect your operating system
+   - Verify Python 3.11+ installation and version
+   - Verify Node.js 18+ installation and version
+   - Check npm 9+ availability
+   - Verify PostgreSQL client (psql) availability
+   - Check Git installation (optional)
+
+2. **Backend Setup**:
+   - Create a Python virtual environment (`backend/venv`)
+   - Upgrade pip to the latest version
+   - Install all Python dependencies from `requirements.txt`
+   - Generate a `.env` file with default configuration (if it doesn't exist)
+   - Generate a secure `SECRET_KEY` for JWT authentication
+
+3. **Frontend Setup**:
+   - Install all Node.js dependencies via npm
+   - Generate a `.env.local` file with API configuration (if it doesn't exist)
+
+4. **Configuration**:
+   - Create backend `.env` template with database and JWT settings
+   - Create frontend `.env.local` template with API endpoint settings
+
+#### After Automated Installation
+
+Once the script completes successfully, you need to:
+
+1. **Update Database Configuration**:
+   - Edit `backend/.env` and update the `DATABASE_URL` with your PostgreSQL credentials
+   - Example: `DATABASE_URL=postgresql://username:password@localhost:5432/finamente`
+
+2. **Create PostgreSQL Database**:
+   ```bash
+   # Connect to PostgreSQL
+   psql -U postgres
+   
+   # Create database
+   CREATE DATABASE finamente;
+   
+   # Optionally create a user
+   CREATE USER finamente_user WITH PASSWORD 'your_password';
+   GRANT ALL PRIVILEGES ON DATABASE finamente TO finamente_user;
+   \q
+   ```
+
+3. **Run Database Migrations**:
+   
+   **macOS/Linux:**
+   ```bash
+   cd backend
+   source venv/bin/activate
+   alembic upgrade head
+   ```
+   
+   **Windows (PowerShell):**
+   ```powershell
+   cd backend
+   .\venv\Scripts\Activate.ps1
+   alembic upgrade head
+   ```
+   
+   **Windows (Command Prompt):**
+   ```cmd
+   cd backend
+   venv\Scripts\activate.bat
+   alembic upgrade head
+   ```
+
+4. **Start the Application**:
+   
+   **Backend (Terminal 1):**
+   ```bash
+   cd backend
+   source venv/bin/activate  # On Windows: .\venv\Scripts\Activate.ps1 or venv\Scripts\activate.bat
+   uvicorn app.main:app --reload
+   ```
+   
+   **Frontend (Terminal 2):**
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+
+#### Troubleshooting Automated Installation
+
+**Script Permissions (macOS/Linux):**
+- If you get a "permission denied" error, run: `chmod +x install.sh`
+
+**PowerShell Execution Policy (Windows):**
+- If you get an execution policy error, run: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+
+**Virtual Environment Already Exists:**
+- The script will automatically remove and recreate the virtual environment if it already exists
+
+**Missing Dependencies:**
+- The script will check for all required tools and provide clear error messages with installation links if something is missing
+
+**Database Connection Issues:**
+- Ensure PostgreSQL is running before creating the database
+- Verify your PostgreSQL credentials in the `.env` file
+- Check that the database name matches in both the `.env` file and the `CREATE DATABASE` command
+
+---
+
+### 📝 Manual Step-by-Step Installation Guide
+
+If you prefer to install manually or the automated scripts don't work for your setup, follow these detailed steps:
 
 #### Step 1: Clone the Repository
 

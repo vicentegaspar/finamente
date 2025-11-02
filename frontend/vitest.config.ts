@@ -12,6 +12,19 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{js,ts}'],
     environment: 'jsdom',
     globals: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html', 'lcov'],
+      reportsDirectory: './test-reports/coverage',
+      exclude: [
+        'node_modules/',
+        'src/app.d.ts',
+        'src/app.html',
+        '**/*.d.ts',
+        '**/*.config.{js,ts}',
+        '**/__tests__/**',
+      ],
+    },
   },
 });
 
