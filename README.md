@@ -273,7 +273,20 @@ Based on our development roadmap, the following features are planned for future 
 
 Before installing Finamente, ensure your system meets the following minimum requirements:
 
-#### Backend Requirements
+#### Docker Compose Installation (Recommended)
+
+- **Docker**: 20.10 or higher
+- **Docker Compose**: 2.0 or higher (or docker-compose 1.29+)
+- **Operating System**: 
+  - macOS 10.15 or higher
+  - Linux (Ubuntu 20.04+, Debian 10+, or similar)
+  - Windows 10 or higher (with WSL2 for best experience)
+
+**Note**: With Docker Compose, all dependencies (PostgreSQL, Python, Node.js) are included in containers, so you don't need to install them separately.
+
+#### Local Installation Requirements
+
+##### Backend Requirements
 
 - **Python**: 3.11 or higher
 - **PostgreSQL**: 15.0 or higher
@@ -283,13 +296,13 @@ Before installing Finamente, ensure your system meets the following minimum requ
   - Linux (Ubuntu 20.04+, Debian 10+, or similar)
   - Windows 10 or higher
 
-#### Frontend Requirements
+##### Frontend Requirements
 
 - **Node.js**: 18.0 or higher
 - **npm**: 9.0 or higher (or yarn 1.22+)
 - **Operating System**: Same as backend
 
-#### Additional Requirements
+##### Additional Requirements
 
 - **Git**: For cloning the repository
 - **Text Editor**: VS Code, Sublime Text, or any preferred editor
@@ -297,12 +310,27 @@ Before installing Finamente, ensure your system meets the following minimum requ
 
 ### 🤖 Automated Installation (Recommended)
 
-We provide automated installation scripts that handle all the setup steps, including:
+We provide automated installation scripts that support both Docker Compose and local installation methods. The scripts handle all the setup steps, including:
+- ✅ Installation method selection (Docker Compose or Local)
 - ✅ OS detection and compatibility checks
-- ✅ Version verification for Python, Node.js, npm, PostgreSQL, and Git
-- ✅ Automatic virtual environment creation
+- ✅ Version verification for required tools
+- ✅ Automatic virtual environment creation (for local installation)
+- ✅ Docker image building and setup (for Docker Compose)
 - ✅ Dependency installation
 - ✅ Configuration file generation
+
+#### Installation Methods
+
+**Docker Compose (Recommended)**
+- All services run in containers
+- No need to install Python, Node.js, or PostgreSQL locally
+- Automatic database setup and migrations
+- Easy to start, stop, and manage services
+
+**Local Installation**
+- Install dependencies directly on your system
+- More control over the environment
+- Useful for development and debugging
 
 #### Quick Start with Automated Scripts
 
@@ -335,6 +363,21 @@ install.bat
 
 The installation scripts automatically:
 
+**For Docker Compose Installation:**
+
+1. **System Checks**:
+   - Detect your operating system
+   - Verify Docker installation and version
+   - Verify Docker Compose installation (v2 or v1)
+
+2. **Docker Setup**:
+   - Create `.env` file in project root with default configuration
+   - Generate a secure `SECRET_KEY` for JWT authentication
+   - Build Docker images for backend, frontend, and PostgreSQL
+   - Configure Docker network and volumes
+
+**For Local Installation:**
+
 1. **System Checks**:
    - Detect your operating system
    - Verify Python 3.11+ installation and version
@@ -347,18 +390,45 @@ The installation scripts automatically:
    - Create a Python virtual environment (`backend/venv`)
    - Upgrade pip to the latest version
    - Install all Python dependencies from `requirements.txt`
-   - Generate a `.env` file with default configuration (if it doesn't exist)
+   - Generate a `backend/.env` file with default configuration (if it doesn't exist)
    - Generate a secure `SECRET_KEY` for JWT authentication
 
 3. **Frontend Setup**:
    - Install all Node.js dependencies via npm
-   - Generate a `.env.local` file with API configuration (if it doesn't exist)
+   - Generate a `frontend/.env.local` file with API configuration (if it doesn't exist)
 
 4. **Configuration**:
    - Create backend `.env` template with database and JWT settings
    - Create frontend `.env.local` template with API endpoint settings
 
 #### After Automated Installation
+
+**For Docker Compose Installation:**
+
+Once the script completes successfully:
+
+1. **Start All Services**:
+   ```bash
+   docker compose up -d
+   ```
+   Or if using Docker Compose v1:
+   ```bash
+   docker-compose up -d
+   ```
+
+2. **View Logs** (optional):
+   ```bash
+   docker compose logs -f
+   ```
+
+3. **Access the Application**:
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:8000`
+   - API Documentation: `http://localhost:8000/docs`
+
+**Note**: Database migrations run automatically when the backend container starts.
+
+**For Local Installation:**
 
 Once the script completes successfully, you need to:
 
@@ -420,6 +490,28 @@ Once the script completes successfully, you need to:
 
 #### Troubleshooting Automated Installation
 
+**Docker Compose Issues:**
+
+**Docker Not Running:**
+- Ensure Docker Desktop is running (macOS/Windows) or Docker daemon is running (Linux)
+- Check with: `docker ps`
+
+**Port Already in Use:**
+- If port 5432 (PostgreSQL), 8000 (Backend), or 5173 (Frontend) are in use, you can:
+  - Stop the conflicting service
+  - Or modify ports in `docker-compose.yml`
+
+**Docker Build Fails:**
+- Ensure you have sufficient disk space
+- Try cleaning Docker: `docker system prune -a`
+- Rebuild: `docker compose build --no-cache`
+
+**Database Not Ready:**
+- The backend automatically waits for PostgreSQL to be ready
+- Check logs: `docker compose logs backend`
+
+**Local Installation Issues:**
+
 **Script Permissions (macOS/Linux):**
 - If you get a "permission denied" error, run: `chmod +x install.sh`
 
@@ -434,14 +526,133 @@ Once the script completes successfully, you need to:
 
 **Database Connection Issues:**
 - Ensure PostgreSQL is running before creating the database
-- Verify your PostgreSQL credentials in the `.env` file
+- Verify your PostgreSQL credentials in the `backend/.env` file
 - Check that the database name matches in both the `.env` file and the `CREATE DATABASE` command
 
 ---
 
-### 📝 Manual Step-by-Step Installation Guide
+### 🐳 Docker Compose Quick Start (Manual)
 
-If you prefer to install manually or the automated scripts don't work for your setup, follow these detailed steps:
+If you prefer to set up Docker Compose manually, follow these steps:
+
+#### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/yourusername/finamente.git
+cd finamente
+```
+
+#### Step 2: Create Environment File
+
+Create a `.env` file in the project root:
+
+```bash
+touch .env
+```
+
+Add the following content (or use the generated one from the install script):
+
+```env
+# PostgreSQL Configuration
+POSTGRES_USER=finamente_user
+POSTGRES_PASSWORD=finamente_password
+POSTGRES_DB=finamente
+
+# Backend Configuration
+SECRET_KEY=your-secret-key-here-change-in-production
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+ENVIRONMENT=development
+DEBUG=True
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174
+
+# Frontend Configuration
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+**Important**: Generate a secure `SECRET_KEY` for production use. You can generate one using:
+```bash
+python3 -c 'import secrets; print(secrets.token_urlsafe(32))'
+# or
+openssl rand -hex 32
+```
+
+#### Step 3: Build and Start Services
+
+```bash
+# Build Docker images
+docker compose build
+
+# Start all services in detached mode
+docker compose up -d
+```
+
+#### Step 4: Verify Installation
+
+1. **Check Service Status**:
+   ```bash
+   docker compose ps
+   ```
+
+2. **View Logs**:
+   ```bash
+   docker compose logs -f
+   ```
+
+3. **Access the Application**:
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:8000`
+   - API Documentation: `http://localhost:8000/docs`
+
+#### Step 5: Stop Services
+
+When you're done, stop all services:
+
+```bash
+# Stop services (keeps containers)
+docker compose stop
+
+# Stop and remove containers (keeps volumes)
+docker compose down
+
+# Stop and remove everything including volumes (WARNING: deletes database data)
+docker compose down -v
+```
+
+#### Docker Compose Useful Commands
+
+```bash
+# View logs for all services
+docker compose logs -f
+
+# View logs for a specific service
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs -f postgres
+
+# Restart a specific service
+docker compose restart backend
+
+# Rebuild and restart services
+docker compose up -d --build
+
+# Execute commands in a container
+docker compose exec backend alembic upgrade head
+docker compose exec postgres psql -U finamente_user -d finamente
+
+# Access backend container shell
+docker compose exec backend /bin/bash
+
+# Access PostgreSQL shell
+docker compose exec postgres psql -U finamente_user -d finamente
+```
+
+---
+
+### 📝 Manual Step-by-Step Installation Guide (Local Installation)
+
+If you prefer to install locally without Docker or the automated scripts don't work for your setup, follow these detailed steps:
 
 #### Step 1: Clone the Repository
 
@@ -623,6 +834,59 @@ The frontend application will be available at `http://localhost:5173` (default V
 - Ensure database is empty or backup existing data
 - Check Alembic configuration in `alembic.ini`
 - Verify `DATABASE_URL` in `.env` is correct
+
+---
+
+## 🐳 Docker Compose Documentation
+
+### Docker Services
+
+The `docker-compose.yml` file defines three main services:
+
+1. **postgres**: PostgreSQL 15 database
+   - Port: `5432`
+   - Data persisted in Docker volume: `postgres_data`
+   - Automatic health checks
+
+2. **backend**: FastAPI backend application
+   - Port: `8000`
+   - Depends on PostgreSQL service
+   - Automatic migrations on startup
+   - Hot reload enabled for development
+
+3. **frontend**: SvelteKit frontend application
+   - Port: `5173`
+   - Depends on backend service
+   - Hot reload enabled for development
+
+### Environment Variables
+
+Docker Compose uses environment variables from:
+- `.env` file in the project root (for Docker Compose variables)
+- Environment variables passed to containers
+
+### Volumes
+
+- **postgres_data**: Persistent PostgreSQL database storage
+- **backend_venv**: Python virtual environment (optional, for faster rebuilds)
+
+### Networking
+
+All services communicate through the `finamente-network` bridge network.
+
+### Development vs Production
+
+The current `docker-compose.yml` is configured for **development**:
+- Hot reload enabled for backend and frontend
+- Debug mode enabled
+- Source code mounted as volumes for live editing
+
+For production, you should:
+- Disable hot reload
+- Use production builds
+- Set secure environment variables
+- Use proper secrets management
+- Configure reverse proxy (nginx, Traefik, etc.)
 
 ---
 

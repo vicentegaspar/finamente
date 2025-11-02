@@ -2,6 +2,7 @@
 #
 # Finamente Installation Script for macOS and Linux
 # This script automates the installation process with proper checks and virtual environments
+# Supports both Docker Compose and local installation methods
 #
 
 set -e  # Exit on any error
@@ -148,6 +149,110 @@ check_git() {
     fi
 }
 
+# Check Docker installation
+check_docker() {
+    print_info "Checking Docker installation..."
+    
+    if ! command_exists docker; then
+        print_error "Docker is not installed!"
+        print_info "Please install Docker from https://www.docker.com/get-started"
+        exit 1
+    fi
+    
+    print_success "Docker found: $(docker --version)"
+}
+
+# Check Docker Compose installation
+check_docker_compose() {
+    print_info "Checking Docker Compose installation..."
+    
+    # Check for docker compose (v2) or docker-compose (v1)
+    if docker compose version > /dev/null 2>&1; then
+        COMPOSE_VERSION=$(docker compose version --short)
+        print_success "Docker Compose found: $COMPOSE_VERSION"
+        DOCKER_COMPOSE_CMD="docker compose"
+    elif command_exists docker-compose; then
+        COMPOSE_VERSION=$(docker-compose --version | awk '{print $3}' | sed 's/,//')
+        print_success "Docker Compose found: $COMPOSE_VERSION"
+        DOCKER_COMPOSE_CMD="docker-compose"
+    else
+        print_error "Docker Compose is not installed!"
+        print_info "Please install Docker Compose from https://docs.docker.com/compose/install/"
+        exit 1
+    fi
+}
+
+# Setup Docker environment
+setup_docker() {
+    print_header "Setting up Docker Environment"
+    
+    # Create .env file for docker-compose if it doesn't exist
+    if [ ! -f ".env" ]; then
+        print_info "Creating .env file for Docker Compose..."
+        SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))' 2>/dev/null || openssl rand -hex 32)
+        cat > .env << EOF
+# PostgreSQL Configuration
+POSTGRES_USER=finamente_user
+POSTGRES_PASSWORD=finamente_password
+POSTGRES_DB=finamente
+
+# Backend Configuration
+SECRET_KEY=$SECRET_KEY
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+ENVIRONMENT=development
+DEBUG=True
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174
+
+# Frontend Configuration
+VITE_API_BASE_URL=http://localhost:8000
+EOF
+        print_success ".env file created!"
+        print_warning "Please review and update values in .env if needed!"
+    else
+        print_info ".env file already exists, skipping creation."
+    fi
+    
+    print_info "Building Docker images..."
+    $DOCKER_COMPOSE_CMD build
+    
+    print_success "Docker setup complete!"
+}
+
+# Setup Docker Compose installation
+setup_docker_compose() {
+    print_header "Docker Compose Installation"
+    
+    # Check Docker and Docker Compose
+    check_docker
+    check_docker_compose
+    
+    # Setup Docker environment
+    setup_docker
+    
+    print_header "Docker Compose Installation Complete!"
+    
+    print_success "Docker Compose installation completed successfully!"
+    echo ""
+    print_info "Next steps:"
+    echo "  1. Start all services:"
+    echo "     $DOCKER_COMPOSE_CMD up -d"
+    echo ""
+    echo "  2. View logs:"
+    echo "     $DOCKER_COMPOSE_CMD logs -f"
+    echo ""
+    echo "  3. Stop all services:"
+    echo "     $DOCKER_COMPOSE_CMD down"
+    echo ""
+    echo "  4. Access the application:"
+    echo "     Frontend: http://localhost:5173"
+    echo "     Backend API: http://localhost:8000"
+    echo "     API Docs: http://localhost:8000/docs"
+    echo ""
+    print_warning "Note: Database migrations will run automatically on first start."
+}
+
 # Setup backend
 setup_backend() {
     print_header "Setting up Backend"
@@ -239,24 +344,9 @@ EOF
     cd ..
 }
 
-# Main installation function
-main() {
-    print_header "Finamente Installation Script"
-    
-    print_info "This script will:"
-    print_info "1. Check system requirements"
-    print_info "2. Set up Python virtual environment"
-    print_info "3. Install backend dependencies"
-    print_info "4. Install frontend dependencies"
-    print_info "5. Create configuration files"
-    echo ""
-    
-    read -p "Continue with installation? (y/n) " -n 1 -r
-    echo ""
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        print_info "Installation cancelled."
-        exit 0
-    fi
+# Setup local installation
+setup_local() {
+    print_header "Local Installation"
     
     # Detect OS
     detect_os
@@ -276,7 +366,7 @@ main() {
     setup_backend
     setup_frontend
     
-    print_header "Installation Complete!"
+    print_header "Local Installation Complete!"
     
     print_success "Installation completed successfully!"
     echo ""
@@ -294,6 +384,50 @@ main() {
     echo "     cd frontend"
     echo "     npm run dev"
     echo ""
+}
+
+# Main installation function
+main() {
+    print_header "Finamente Installation Script"
+    
+    echo ""
+    print_info "Please choose an installation method:"
+    echo ""
+    echo "  1) Docker Compose (Recommended) - Uses Docker containers"
+    echo "  2) Local Installation - Install dependencies locally"
+    echo ""
+    
+    read -p "Enter your choice (1 or 2): " -n 1 -r
+    echo ""
+    
+    case $REPLY in
+        1)
+            setup_docker_compose
+            ;;
+        2)
+            print_info ""
+            print_info "This will:"
+            print_info "1. Check system requirements"
+            print_info "2. Set up Python virtual environment"
+            print_info "3. Install backend dependencies"
+            print_info "4. Install frontend dependencies"
+            print_info "5. Create configuration files"
+            echo ""
+            
+            read -p "Continue with local installation? (y/n) " -n 1 -r
+            echo ""
+            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+                print_info "Installation cancelled."
+                exit 0
+            fi
+            
+            setup_local
+            ;;
+        *)
+            print_error "Invalid choice. Please select 1 or 2."
+            exit 1
+            ;;
+    esac
 }
 
 # Run main function

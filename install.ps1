@@ -1,5 +1,6 @@
 # Finamente Installation Script for Windows (PowerShell)
 # This script automates the installation process with proper checks and virtual environments
+# Supports both Docker Compose and local installation methods
 
 $ErrorActionPreference = "Stop"
 
@@ -150,6 +151,150 @@ function Test-GitInstallation {
     }
 }
 
+# Check Docker installation
+function Test-DockerInstallation {
+    Write-Info "Checking Docker installation..."
+    
+    if (-not (Test-CommandExists "docker")) {
+        Write-Error "Docker is not installed!"
+        Write-Info "Please install Docker Desktop from https://www.docker.com/products/docker-desktop"
+        exit 1
+    }
+    
+    try {
+        $dockerVersion = docker --version
+        Write-Success "Docker found: $dockerVersion"
+        return $true
+    } catch {
+        Write-Error "Docker is not running. Please start Docker Desktop."
+        exit 1
+    }
+}
+
+# Check Docker Compose installation
+function Test-DockerComposeInstallation {
+    Write-Info "Checking Docker Compose installation..."
+    
+    # Check for docker compose (v2) or docker-compose (v1)
+    $composeV2 = $false
+    $composeV1 = $false
+    
+    try {
+        $null = docker compose version 2>&1
+        $composeV2 = $true
+        $composeVersion = docker compose version --short
+        Write-Success "Docker Compose found: $composeVersion (v2)"
+        return "docker compose"
+    } catch {
+        if (Test-CommandExists "docker-compose") {
+            try {
+                $composeVersion = docker-compose --version
+                Write-Success "Docker Compose found: $composeVersion (v1)"
+                return "docker-compose"
+            } catch {
+                Write-Error "Docker Compose is not installed!"
+                Write-Info "Please install Docker Compose from https://docs.docker.com/compose/install/"
+                exit 1
+            }
+        } else {
+            Write-Error "Docker Compose is not installed!"
+            Write-Info "Please install Docker Compose from https://docs.docker.com/compose/install/"
+            exit 1
+        }
+    }
+}
+
+# Setup Docker environment
+function Setup-Docker {
+    param([string]$ComposeCmd)
+    
+    Write-Header "Setting up Docker Environment"
+    
+    # Create .env file for docker-compose if it doesn't exist
+    if (-not (Test-Path ".env")) {
+        Write-Info "Creating .env file for Docker Compose..."
+        
+        # Generate secret key
+        $secretKey = ""
+        try {
+            $secretKey = python -c "import secrets; print(secrets.token_urlsafe(32))" 2>$null
+        } catch {
+            # Fallback to PowerShell random generation
+            $bytes = New-Object byte[] 32
+            $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+            $rng.GetBytes($bytes)
+            $secretKey = [Convert]::ToBase64String($bytes)
+        }
+        
+        $envContent = @"
+# PostgreSQL Configuration
+POSTGRES_USER=finamente_user
+POSTGRES_PASSWORD=finamente_password
+POSTGRES_DB=finamente
+
+# Backend Configuration
+SECRET_KEY=$secretKey
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+ENVIRONMENT=development
+DEBUG=True
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174
+
+# Frontend Configuration
+VITE_API_BASE_URL=http://localhost:8000
+"@
+        
+        $envContent | Out-File -FilePath ".env" -Encoding utf8
+        Write-Success ".env file created!"
+        Write-Warning "Please review and update values in .env if needed!"
+    } else {
+        Write-Info ".env file already exists, skipping creation."
+    }
+    
+    Write-Info "Building Docker images..."
+    if ($ComposeCmd -eq "docker compose") {
+        docker compose build
+    } else {
+        docker-compose build
+    }
+    
+    Write-Success "Docker setup complete!"
+}
+
+# Setup Docker Compose installation
+function Setup-DockerCompose {
+    Write-Header "Docker Compose Installation"
+    
+    # Check Docker and Docker Compose
+    Test-DockerInstallation | Out-Null
+    $composeCmd = Test-DockerComposeInstallation
+    
+    # Setup Docker environment
+    Setup-Docker -ComposeCmd $composeCmd
+    
+    Write-Header "Docker Compose Installation Complete!"
+    
+    Write-Success "Docker Compose installation completed successfully!"
+    Write-Host ""
+    Write-Info "Next steps:"
+    Write-Host "  1. Start all services:"
+    Write-Host "     $composeCmd up -d"
+    Write-Host ""
+    Write-Host "  2. View logs:"
+    Write-Host "     $composeCmd logs -f"
+    Write-Host ""
+    Write-Host "  3. Stop all services:"
+    Write-Host "     $composeCmd down"
+    Write-Host ""
+    Write-Host "  4. Access the application:"
+    Write-Host "     Frontend: http://localhost:5173"
+    Write-Host "     Backend API: http://localhost:8000"
+    Write-Host "     API Docs: http://localhost:8000/docs"
+    Write-Host ""
+    Write-Warning "Note: Database migrations will run automatically on first start."
+}
+
 # Setup backend
 function Setup-Backend {
     Write-Header "Setting up Backend"
@@ -248,23 +393,9 @@ PUBLIC_API_VERSION=v1
     Set-Location ..
 }
 
-# Main installation function
-function Main {
-    Write-Header "Finamente Installation Script"
-    
-    Write-Info "This script will:"
-    Write-Info "1. Check system requirements"
-    Write-Info "2. Set up Python virtual environment"
-    Write-Info "3. Install backend dependencies"
-    Write-Info "4. Install frontend dependencies"
-    Write-Info "5. Create configuration files"
-    Write-Host ""
-    
-    $response = Read-Host "Continue with installation? (y/n)"
-    if ($response -ne "y" -and $response -ne "Y") {
-        Write-Info "Installation cancelled."
-        exit 0
-    }
+# Setup local installation
+function Setup-Local {
+    Write-Header "Local Installation"
     
     # Detect OS
     Detect-OS | Out-Null
@@ -284,7 +415,7 @@ function Main {
     Setup-Backend
     Setup-Frontend
     
-    Write-Header "Installation Complete!"
+    Write-Header "Local Installation Complete!"
     
     Write-Success "Installation completed successfully!"
     Write-Host ""
@@ -302,6 +433,48 @@ function Main {
     Write-Host "     cd frontend"
     Write-Host "     npm run dev"
     Write-Host ""
+}
+
+# Main installation function
+function Main {
+    Write-Header "Finamente Installation Script"
+    
+    Write-Host ""
+    Write-Info "Please choose an installation method:"
+    Write-Host ""
+    Write-Host "  1) Docker Compose (Recommended) - Uses Docker containers"
+    Write-Host "  2) Local Installation - Install dependencies locally"
+    Write-Host ""
+    
+    $choice = Read-Host "Enter your choice (1 or 2)"
+    
+    switch ($choice) {
+        "1" {
+            Setup-DockerCompose
+        }
+        "2" {
+            Write-Info ""
+            Write-Info "This will:"
+            Write-Info "1. Check system requirements"
+            Write-Info "2. Set up Python virtual environment"
+            Write-Info "3. Install backend dependencies"
+            Write-Info "4. Install frontend dependencies"
+            Write-Info "5. Create configuration files"
+            Write-Host ""
+            
+            $response = Read-Host "Continue with local installation? (y/n)"
+            if ($response -ne "y" -and $response -ne "Y") {
+                Write-Info "Installation cancelled."
+                exit 0
+            }
+            
+            Setup-Local
+        }
+        default {
+            Write-Error "Invalid choice. Please select 1 or 2."
+            exit 1
+        }
+    }
 }
 
 # Run main function

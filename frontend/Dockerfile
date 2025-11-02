@@ -3,11 +3,13 @@ FROM node:18-alpine
 # Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+# Copy package files (package.json and package-lock.json)
+COPY package.json package-lock.json* ./
 
 # Install dependencies
-RUN npm ci
+# Use npm ci for faster, reliable, reproducible builds
+# Falls back to npm install if package-lock.json doesn't exist
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Copy application code
 COPY . .

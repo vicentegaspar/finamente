@@ -1,6 +1,7 @@
 @echo off
 REM Finamente Installation Script for Windows (Batch)
 REM This script automates the installation process with proper checks and virtual environments
+REM Supports local installation only (for Docker Compose, use install.ps1 or manual setup)
 
 setlocal enabledelayedexpansion
 
@@ -8,6 +9,10 @@ echo.
 echo ========================================
 echo Finamente Installation Script
 echo ========================================
+echo.
+echo NOTE: This script performs LOCAL installation only.
+echo For Docker Compose installation, please use install.ps1 or
+echo follow the Docker Compose Quick Start guide in README.md
 echo.
 echo This script will:
 echo 1. Check system requirements
@@ -17,9 +22,13 @@ echo 4. Install frontend dependencies
 echo 5. Create configuration files
 echo.
 
-set /p continue="Continue with installation? (y/n): "
+set /p continue="Continue with local installation? (y/n): "
 if /i not "%continue%"=="y" (
     echo Installation cancelled.
+    echo.
+    echo For Docker Compose installation, please:
+    echo 1. Use install.ps1 (PowerShell), or
+    echo 2. Follow the Docker Compose Quick Start guide in README.md
     exit /b 0
 )
 
