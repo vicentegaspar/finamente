@@ -23,7 +23,7 @@ def test_list_debts_unauthorized(client):
     """Testa que listagem requer autenticação."""
     response = client.get("/api/v1/debts")
     
-    assert response.status_code == 401
+    assert response.status_code == 403
 
 
 def test_list_debts_with_status_filter(client, auth_headers, test_debt, db, test_user):

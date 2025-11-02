@@ -10,6 +10,36 @@ export interface User {
   updated_at: string;
 }
 
+export interface UserSettings {
+  id: string;
+  user_id: string;
+  currency: string;
+  date_format: string;
+  language: string;
+  theme: 'light' | 'dark';
+  notifications_enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserSettingsUpdate {
+  currency?: string;
+  date_format?: string;
+  language?: string;
+  theme?: 'light' | 'dark';
+  notifications_enabled?: boolean;
+}
+
+export interface ProfileUpdate {
+  email?: string;
+  username?: string;
+}
+
+export interface PasswordChange {
+  current_password: string;
+  new_password: string;
+}
+
 export interface Token {
   access_token: string;
   refresh_token: string;

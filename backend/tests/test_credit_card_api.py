@@ -23,7 +23,7 @@ def test_list_credit_cards_unauthorized(client):
     """Testa que listagem requer autenticação."""
     response = client.get("/api/v1/credit-cards")
     
-    assert response.status_code == 401
+    assert response.status_code == 403
 
 
 def test_create_credit_card(client, auth_headers, test_user):

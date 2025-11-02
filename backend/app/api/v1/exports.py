@@ -4,11 +4,12 @@ Rotas de exportação de dados financeiros.
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from fastapi.responses import StreamingResponse, Response
 from sqlalchemy.orm import Session
-from typing import Optional, List
+from typing import Optional, List, Set
 from datetime import date
 from datetime import datetime
 import uuid
 import io
+import json
 
 from app.database import get_db
 from app.services.export_service import ExportService
@@ -26,6 +27,8 @@ async def export_pdf(
     end_date: Optional[date] = Query(None),
     transaction_type: Optional[str] = Query(None, regex="^(income|expense)$"),
     chart_selections: Optional[str] = Query(None, description="Comma-separated chart selections"),
+    section_selections: Optional[str] = Query(None, description="Comma-separated section selections"),
+    section_filters: Optional[str] = Query(None, description="JSON string with section filters"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -38,6 +41,8 @@ async def export_pdf(
         end_date: Data final (opcional)
         transaction_type: Tipo de transação (income/expense, opcional)
         chart_selections: Gráficos a incluir separados por vírgula (opcional)
+        section_selections: Seções a incluir separadas por vírgula (opcional)
+        section_filters: JSON string com filtros por seção (opcional)
         current_user: Usuário autenticado
         db: Sessão do banco de dados
     
@@ -56,6 +61,22 @@ async def export_pdf(
     if chart_selections:
         charts = set(chart_selections.split(","))
     
+    # Converter section_selections string para set
+    sections = None
+    if section_selections:
+        sections = set(section_selections.split(","))
+    
+    # Converter section_filters JSON string para dict
+    filters = None
+    if section_filters:
+        try:
+            filters = json.loads(section_filters)
+        except json.JSONDecodeError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid JSON format for section_filters"
+            )
+    
     try:
         pdf_buffer = export_service.generate_pdf(
             user_id=current_user.id,
@@ -63,7 +84,9 @@ async def export_pdf(
             start_date=start_date,
             end_date=end_date,
             transaction_type=trans_type,
-            chart_selections=charts
+            chart_selections=charts,
+            section_selections=sections,
+            section_filters=filters
         )
         
         filename = f"extrato_{current_user.username}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"

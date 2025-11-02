@@ -17,6 +17,9 @@ from app.models.debt import Debt, DebtType, DebtStatus
 from app.utils.security import get_password_hash
 import bcrypt
 
+# Import all models to ensure all tables are created
+from app.models import *  # noqa: F401, F403
+
 
 # Criar banco de dados em memória para testes
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"

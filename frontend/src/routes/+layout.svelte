@@ -4,11 +4,23 @@
   import { Sidebar, Header } from '$lib/components/layout';
   import { page } from '$app/stores';
   import { onMount } from 'svelte';
-  import { authStore } from '$lib/stores';
+  import { authStore, themeStore } from '$lib/stores';
   import { goto } from '$app/navigation';
+  import { browser } from '$app/environment';
 
   $: currentPath = $page.url.pathname;
   $: isAuthPage = currentPath === '/login' || currentPath === '/register';
+  
+  // Subscribe to theme changes
+  $: if (browser) {
+    const theme = $themeStore;
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }
 
   onMount(() => {
     // Redirecionar para login se não autenticado (exceto páginas públicas)
@@ -18,9 +30,9 @@
   });
 </script>
 
-<div class="min-h-screen bg-dark-bg-primary">
+<div class="min-h-screen bg-light-bg-primary dark:bg-dark-bg-primary">
   {#if !isAuthPage && $authStore.isAuthenticated}
-    <Sidebar bind:currentPath={currentPath} />
+    <Sidebar {currentPath} />
     <div class="ml-64">
       <Header />
       <main class="p-6">

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.api.v1 import auth, wallets, categories, transactions, reports, credit_cards, debts, wishlist, calendar, savings, investments, exports, recurring_transactions, bills, income_sources, budgets, loans, subcategories, subscriptions, reminders
+from app.api.v1 import auth, wallets, categories, transactions, reports, credit_cards, debts, wishlist, calendar, savings, investments, exports, recurring_transactions, bills, income_sources, budgets, loans, subcategories, subscriptions, reminders, users
 
 app = FastAPI(
     title="Finamente API",
@@ -26,6 +26,7 @@ app.add_middleware(
 
 # Rotas
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
+app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
 app.include_router(wallets.router, prefix="/api/v1/wallets", tags=["wallets"])
 app.include_router(categories.router, prefix="/api/v1/categories", tags=["categories"])
 app.include_router(transactions.router, prefix="/api/v1/transactions", tags=["transactions"])

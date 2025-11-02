@@ -17,4 +17,6 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
+# Test-generated PDF files
+test_extrato_*.pdf
 

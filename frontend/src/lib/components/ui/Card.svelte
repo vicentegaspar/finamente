@@ -12,7 +12,7 @@
 </script>
 
 <div
-  class="bg-dark-bg-secondary rounded-lg p-6 shadow-lg border border-dark-bg-tertiary {hover ? 'hover:shadow-xl transition-shadow duration-200' : ''} {className}"
+  class="bg-light-bg-secondary dark:bg-dark-bg-secondary rounded-lg p-6 shadow-lg border border-light-bg-tertiary dark:border-dark-bg-tertiary {hover ? 'hover:shadow-xl transition-shadow duration-200' : ''} {className}"
   {...$$restProps}
 >
   <slot />

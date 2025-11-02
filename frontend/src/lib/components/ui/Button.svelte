@@ -17,10 +17,10 @@
   }: Props = $props();
 
   const variantClasses = {
-    primary: 'bg-dark-accent-blue hover:bg-blue-600 text-white',
-    secondary: 'bg-dark-bg-tertiary hover:bg-dark-bg-secondary text-dark-text-primary',
-    danger: 'bg-dark-accent-red hover:bg-red-600 text-white',
-    ghost: 'bg-transparent hover:bg-dark-bg-tertiary text-dark-text-primary',
+    primary: 'bg-light-accent-blue dark:bg-dark-accent-blue hover:bg-blue-600 dark:hover:bg-blue-600 text-white',
+    secondary: 'bg-light-bg-tertiary dark:bg-dark-bg-tertiary hover:bg-light-bg-secondary dark:hover:bg-dark-bg-secondary text-light-text-primary dark:text-dark-text-primary',
+    danger: 'bg-light-accent-red dark:bg-dark-accent-red hover:bg-red-600 dark:hover:bg-red-600 text-white',
+    ghost: 'bg-transparent hover:bg-light-bg-tertiary dark:hover:bg-dark-bg-tertiary text-light-text-primary dark:text-dark-text-primary',
   };
 
   const sizeClasses = {

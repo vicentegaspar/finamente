@@ -21,4 +21,6 @@ export { budgetStore, budgetWithSpentStore } from './budget';
 export { loanStore } from './loan';
 export { subscriptionStore } from './subscription';
 export { reminderStore } from './reminders';
+export { themeStore } from './theme';
+export { userSettingsStore } from './user';
 

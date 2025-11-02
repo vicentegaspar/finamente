@@ -11,11 +11,11 @@
   }: Props = $props();
 
   const variantClasses = {
-    success: 'bg-green-500/20 text-dark-accent-green border-green-500/50',
-    warning: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
-    danger: 'bg-dark-accent-red/20 text-dark-accent-red border-dark-accent-red/50',
-    info: 'bg-dark-accent-blue/20 text-dark-accent-blue border-dark-accent-blue/50',
-    default: 'bg-dark-bg-tertiary text-dark-text-secondary border-dark-bg-tertiary',
+    success: 'bg-green-500/20 text-light-accent-green dark:text-dark-accent-green border-green-500/50',
+    warning: 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 border-yellow-500/50',
+    danger: 'bg-light-accent-red/20 dark:bg-dark-accent-red/20 text-light-accent-red dark:text-dark-accent-red border-light-accent-red/50 dark:border-dark-accent-red/50',
+    info: 'bg-light-accent-blue/20 dark:bg-dark-accent-blue/20 text-light-accent-blue dark:text-dark-accent-blue border-light-accent-blue/50 dark:border-dark-accent-blue/50',
+    default: 'bg-light-bg-tertiary dark:bg-dark-bg-tertiary text-light-text-secondary dark:text-dark-text-secondary border-light-bg-tertiary dark:border-dark-bg-tertiary',
   };
 </script>
 

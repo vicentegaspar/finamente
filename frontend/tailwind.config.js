@@ -5,23 +5,42 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Paleta de cores dark theme
+        // Paleta de cores dark theme - Dark Purple and Golden
         dark: {
           bg: {
-            primary: '#0a0a0a',
-            secondary: '#1a1a1a',
-            tertiary: '#2a2a2a',
+            primary: '#1a0b2e', // Deep dark purple
+            secondary: '#2d1b4e', // Medium dark purple
+            tertiary: '#3d2a5e', // Lighter purple
           },
           text: {
-            primary: '#ffffff',
-            secondary: '#b3b3b3',
-            tertiary: '#808080',
+            primary: '#f5f5dc', // Cream/beige (works well on purple)
+            secondary: '#d4af37', // Golden
+            tertiary: '#b8941f', // Darker golden
           },
           accent: {
-            blue: '#3b82f6',
-            purple: '#8b5cf6',
-            green: '#10b981',
-            red: '#ef4444',
+            blue: '#d4af37', // Golden blue replacement
+            purple: '#8b5cf6', // Keep purple accent
+            green: '#d4af37', // Golden green replacement
+            red: '#f39c12', // Golden-orange for warnings/errors
+          },
+        },
+        // Paleta de cores light theme - White and Golden
+        light: {
+          bg: {
+            primary: '#ffffff', // Pure white
+            secondary: '#fafafa', // Off-white
+            tertiary: '#f5f5f5', // Light gray
+          },
+          text: {
+            primary: '#1a1a1a', // Dark text
+            secondary: '#4a4a4a', // Medium gray
+            tertiary: '#6a6a6a', // Lighter gray
+          },
+          accent: {
+            blue: '#d4af37', // Golden blue replacement
+            purple: '#b8941f', // Darker golden purple replacement
+            green: '#d4af37', // Golden green replacement
+            red: '#c1770d', // Darker golden-orange for warnings/errors
           },
         },
       },

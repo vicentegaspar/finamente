@@ -1,7 +1,7 @@
 """
 Modelos do banco de dados.
 """
-from app.models.user import User
+from app.models.user import User, UserSettings
 from app.models.wallet import Wallet
 from app.models.category import Category, CategoryType
 from app.models.transaction import (
@@ -81,6 +81,7 @@ from app.models.reminder import (
 
 __all__ = [
     "User",
+    "UserSettings",
     "Wallet",
     "Category",
     "CategoryType",

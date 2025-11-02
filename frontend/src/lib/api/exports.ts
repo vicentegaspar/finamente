@@ -9,6 +9,8 @@ export interface ExportOptions {
   end_date?: string;
   transaction_type?: 'income' | 'expense';
   chart_selections?: string[];
+  section_selections?: string[];
+  section_filters?: Record<string, any>;
   format?: 'pdf' | 'xlsx' | 'csv' | 'google-sheets';
   file_type?: 'transactions' | 'summary' | 'all'; // Para CSV
 }
@@ -25,6 +27,12 @@ export async function exportToPDF(options: ExportOptions): Promise<Blob> {
   if (options.transaction_type) params.append('transaction_type', options.transaction_type);
   if (options.chart_selections && options.chart_selections.length > 0) {
     params.append('chart_selections', options.chart_selections.join(','));
+  }
+  if (options.section_selections && options.section_selections.length > 0) {
+    params.append('section_selections', options.section_selections.join(','));
+  }
+  if (options.section_filters && Object.keys(options.section_filters).length > 0) {
+    params.append('section_filters', JSON.stringify(options.section_filters));
   }
 
   const url = `/exports/pdf${params.toString() ? '?' + params.toString() : ''}`;
@@ -50,6 +58,12 @@ export async function exportToXLSX(options: ExportOptions): Promise<Blob> {
   if (options.chart_selections && options.chart_selections.length > 0) {
     params.append('chart_selections', options.chart_selections.join(','));
   }
+  if (options.section_selections && options.section_selections.length > 0) {
+    params.append('section_selections', options.section_selections.join(','));
+  }
+  if (options.section_filters && Object.keys(options.section_filters).length > 0) {
+    params.append('section_filters', JSON.stringify(options.section_filters));
+  }
 
   const response = await apiClient.get(
     `/exports/xlsx?${params.toString()}`,
@@ -71,6 +85,12 @@ export async function exportToCSV(options: ExportOptions): Promise<Blob> {
   if (options.transaction_type) params.append('transaction_type', options.transaction_type);
   if (options.chart_selections && options.chart_selections.length > 0) {
     params.append('chart_selections', options.chart_selections.join(','));
+  }
+  if (options.section_selections && options.section_selections.length > 0) {
+    params.append('section_selections', options.section_selections.join(','));
+  }
+  if (options.section_filters && Object.keys(options.section_filters).length > 0) {
+    params.append('section_filters', JSON.stringify(options.section_filters));
   }
   if (options.file_type) {
     params.append('file_type', options.file_type);
@@ -96,6 +116,12 @@ export async function exportToGoogleSheets(options: ExportOptions): Promise<Blob
   if (options.transaction_type) params.append('transaction_type', options.transaction_type);
   if (options.chart_selections && options.chart_selections.length > 0) {
     params.append('chart_selections', options.chart_selections.join(','));
+  }
+  if (options.section_selections && options.section_selections.length > 0) {
+    params.append('section_selections', options.section_selections.join(','));
+  }
+  if (options.section_filters && Object.keys(options.section_filters).length > 0) {
+    params.append('section_filters', JSON.stringify(options.section_filters));
   }
 
   const response = await apiClient.get(
