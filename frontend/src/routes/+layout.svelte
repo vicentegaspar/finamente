@@ -8,19 +8,27 @@
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
 
-  $: currentPath = $page.url.pathname;
-  $: isAuthPage = currentPath === '/login' || currentPath === '/register';
+  interface Props {
+    params?: Promise<Record<string, string>>;
+  }
+
+  let { params }: Props = $props();
+
+  let currentPath = $derived($page.url.pathname);
+  let isAuthPage = $derived(currentPath === '/login' || currentPath === '/register');
   
   // Subscribe to theme changes
-  $: if (browser) {
-    const theme = $themeStore;
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+  $effect(() => {
+    if (browser) {
+      const theme = $themeStore;
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
     }
-  }
+  });
 
   onMount(() => {
     // Redirecionar para login se não autenticado (exceto páginas públicas)

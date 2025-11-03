@@ -62,18 +62,26 @@ async def login(
     Raises:
         HTTPException: Se as credenciais forem inválidas
     """
-    auth_service = AuthService(db)
-    user, error = auth_service.authenticate_user(login_data)
-    
-    if error:
+    try:
+        auth_service = AuthService(db)
+        user, error = auth_service.authenticate_user(login_data)
+        
+        if error:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=error,
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        
+        tokens = auth_service.create_tokens(user)
+        return tokens
+    except HTTPException:
+        raise
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=error,
-            headers={"WWW-Authenticate": "Bearer"},
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Erro interno do servidor: {str(e)}"
         )
-    
-    tokens = auth_service.create_tokens(user)
-    return tokens
 
 
 @router.post("/refresh")

@@ -7,12 +7,16 @@
   import BudgetForm from '$lib/components/forms/BudgetForm.svelte';
   import type { BudgetWithSpent, BudgetUpdate } from '$lib/api/budgets';
 
+  interface Props {
+    data: { params: { id: string } };
+  }
+
+  let { data }: Props = $props();
+
   let budget = $state<BudgetWithSpent | null>(null);
   let loading = $state(true);
   let error = $state('');
   let editing = $state(false);
-
-  export let data: { params: { id: string } };
 
   $effect(() => {
     budgetWithSpentStore.subscribe((budgetData) => {

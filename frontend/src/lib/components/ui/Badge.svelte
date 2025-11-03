@@ -8,7 +8,8 @@
   let {
     variant = 'default',
     class: className = '',
-  }: Props = $props();
+    ...restProps
+  }: Props & Record<string, any> = $props();
 
   const variantClasses = {
     success: 'bg-green-500/20 text-light-accent-green dark:text-dark-accent-green border-green-500/50',
@@ -21,7 +22,7 @@
 
 <span
   class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {variantClasses[variant]} {className}"
-  {...$$restProps}
+  {...restProps}
 >
   <slot />
 </span>

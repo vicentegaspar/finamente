@@ -4,6 +4,12 @@
   import { goto } from '$app/navigation';
   import { authStore } from '$lib/stores';
 
+  interface Props {
+    params?: Promise<Record<string, string>>;
+  }
+
+  let { params }: Props = $props();
+
   onMount(() => {
     if ($authStore.isAuthenticated) {
       goto('/dashboard');

@@ -5,6 +5,12 @@
   import { login, getCurrentUser } from '$lib/api/auth';
   import { goto } from '$app/navigation';
 
+  interface Props {
+    params?: Promise<Record<string, string>>;
+  }
+
+  let { params }: Props = $props();
+
   let emailOrUsername = $state('');
   let password = $state('');
   let error = $state('');
@@ -23,6 +29,10 @@
       };
 
       const tokens = await login(loginData);
+      
+      // Store token first so getCurrentUser() can use it
+      authStore.setToken(tokens.access_token);
+      
       const user = await getCurrentUser();
 
       authStore.setAuth(user, tokens.access_token, tokens.refresh_token);

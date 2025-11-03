@@ -14,7 +14,8 @@
     disabled = false,
     type = 'button',
     class: className = '',
-  }: Props = $props();
+    ...restProps
+  }: Props & Record<string, any> = $props();
 
   const variantClasses = {
     primary: 'bg-light-accent-blue dark:bg-dark-accent-blue hover:bg-blue-600 dark:hover:bg-blue-600 text-white',
@@ -34,7 +35,7 @@
   type={type}
   disabled={disabled}
   class="rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed {variantClasses[variant]} {sizeClasses[size]} {className}"
-  {...$$restProps}
+  {...restProps}
 >
   <slot />
 </button>

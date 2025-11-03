@@ -5,6 +5,12 @@
   import { register, login, getCurrentUser } from '$lib/api/auth';
   import { goto } from '$app/navigation';
 
+  interface Props {
+    params?: Promise<Record<string, string>>;
+  }
+
+  let { params }: Props = $props();
+
   let email = $state('');
   let username = $state('');
   let password = $state('');

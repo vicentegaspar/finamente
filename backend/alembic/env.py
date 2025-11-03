@@ -16,12 +16,23 @@ from app.config import settings
 from app.database import Base
 
 # Importar todos os modelos para que o Alembic possa detectá-los
-from app.models.user import User  # noqa
+from app.models.user import User, UserSettings  # noqa
 from app.models.wallet import Wallet  # noqa
 from app.models.category import Category  # noqa
 from app.models.transaction import Transaction  # noqa
 from app.models.credit_card import CreditCard  # noqa
 from app.models.debt import Debt  # noqa
+from app.models.wishlist import WishlistItem  # noqa
+from app.models.calendar import CalendarEvent  # noqa
+from app.models.savings import SavingsGoal  # noqa
+from app.models.investment import Investment  # noqa
+from app.models.recurring_transaction import RecurringTransaction  # noqa
+from app.models.bill import Bill  # noqa
+from app.models.income_source import IncomeSource  # noqa
+from app.models.budget import Budget  # noqa
+from app.models.loan import Loan  # noqa
+from app.models.subscription import Subscription  # noqa
+from app.models.reminder import Reminder  # noqa
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

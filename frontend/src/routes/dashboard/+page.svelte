@@ -32,6 +32,12 @@
     Wallet,
   } from '../../types';
 
+  interface Props {
+    params?: Promise<Record<string, string>>;
+  }
+
+  let { params }: Props = $props();
+
   // State
   let loading = $state(true);
   let error = $state('');

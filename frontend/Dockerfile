@@ -7,12 +7,15 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 
 # Install dependencies
-# Use npm ci for faster, reliable, reproducible builds
-# Falls back to npm install if package-lock.json doesn't exist
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+# Use npm install to regenerate lock file if out of sync with package.json
+# This handles cases where lock file is outdated (e.g., after Svelte upgrade)
+RUN npm install
 
 # Copy application code
 COPY . .
+
+# Generate .svelte-kit directory to avoid tsconfig warning
+RUN npx svelte-kit sync || true
 
 # Expose port
 EXPOSE 5173

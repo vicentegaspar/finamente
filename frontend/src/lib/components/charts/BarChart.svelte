@@ -1,8 +1,8 @@
 <!-- Bar Chart Component -->
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { Chart, registerables } from 'chart.js';
-  import { Bar } from 'svelte-chartjs';
+  import { onMount, onDestroy } from 'svelte';
+  import { Chart, registerables, type ChartConfiguration, type ChartData } from 'chart.js';
 
   Chart.register(...registerables);
 
@@ -29,14 +29,17 @@
     horizontal = false,
   }: Props = $props();
 
-  const chartOptions = {
-    indexAxis: horizontal ? ('y' as const) : ('x' as const),
+  let canvasElement: HTMLCanvasElement;
+  let chartInstance: Chart<'bar'> | null = null;
+
+  const chartOptions: ChartConfiguration<'bar'>['options'] = {
+    indexAxis: horizontal ? 'y' : 'x',
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
         display: showLegend,
-        position: 'top' as const,
+        position: 'top',
         labels: {
           color: '#e5e7eb',
           font: {
@@ -56,12 +59,12 @@
         padding: 12,
         displayColors: true,
         callbacks: {
-          label: function(context: any) {
+          label: function(context) {
             const label = context.dataset.label || '';
             const value = new Intl.NumberFormat('pt-BR', {
               style: 'currency',
               currency: 'BRL',
-            }).format(context.parsed.y || context.parsed.x);
+            }).format((context.parsed.y || context.parsed.x) as number);
             return `${label}: ${value}`;
           },
         },
@@ -78,13 +81,13 @@
           font: {
             size: 11,
           },
-          callback: function(value: any) {
+          callback: function(value) {
             if (!horizontal) {
               return new Intl.NumberFormat('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
                 notation: 'compact',
-              }).format(value);
+              }).format(Number(value));
             }
             return value;
           },
@@ -100,13 +103,13 @@
           font: {
             size: 11,
           },
-          callback: function(value: any) {
+          callback: function(value) {
             if (horizontal) {
               return new Intl.NumberFormat('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
                 notation: 'compact',
-              }).format(value);
+              }).format(Number(value));
             }
             return value;
           },
@@ -115,16 +118,40 @@
     },
     animation: {
       duration: 1000,
-      easing: 'easeInOutQuart' as const,
+      easing: 'easeInOutQuart',
     },
     interaction: {
       intersect: false,
-      mode: 'index' as const,
+      mode: 'index',
     },
   };
+
+  onMount(() => {
+    if (canvasElement) {
+      const config: ChartConfiguration<'bar'> = {
+        type: 'bar',
+        data: data as ChartData<'bar'>,
+        options: chartOptions,
+      };
+      chartInstance = new Chart(canvasElement, config);
+    }
+  });
+
+  $effect(() => {
+    if (chartInstance) {
+      chartInstance.data = data as ChartData<'bar'>;
+      chartInstance.update();
+    }
+  });
+
+  onDestroy(() => {
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  });
 </script>
 
 <div class="w-full" style="height: {height}px;" transition:fade={{ duration: 300 }}>
-  <Bar {data} options={chartOptions} />
+  <canvas bind:this={canvasElement}></canvas>
 </div>
-

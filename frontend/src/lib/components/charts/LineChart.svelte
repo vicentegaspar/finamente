@@ -1,8 +1,8 @@
 <!-- Line Chart Component -->
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { Chart, registerables } from 'chart.js';
-  import { Line } from 'svelte-chartjs';
+  import { onMount, onDestroy } from 'svelte';
+  import { Chart, registerables, type ChartConfiguration, type ChartData } from 'chart.js';
 
   Chart.register(...registerables);
 
@@ -27,13 +27,16 @@
     showLegend = true,
   }: Props = $props();
 
-  const chartOptions = {
+  let canvasElement: HTMLCanvasElement;
+  let chartInstance: Chart<'line'> | null = null;
+
+  const chartOptions: ChartConfiguration<'line'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
         display: showLegend,
-        position: 'top' as const,
+        position: 'top',
         labels: {
           color: '#e5e7eb',
           font: {
@@ -53,7 +56,7 @@
         padding: 12,
         displayColors: true,
         callbacks: {
-          label: function(context: any) {
+          label: function(context) {
             const label = context.dataset.label || '';
             const value = new Intl.NumberFormat('pt-BR', {
               style: 'currency',
@@ -87,28 +90,52 @@
           font: {
             size: 11,
           },
-          callback: function(value: any) {
+          callback: function(value) {
             return new Intl.NumberFormat('pt-BR', {
               style: 'currency',
               currency: 'BRL',
               notation: 'compact',
-            }).format(value);
+            }).format(Number(value));
           },
         },
       },
     },
     animation: {
       duration: 1000,
-      easing: 'easeInOutQuart' as const,
+      easing: 'easeInOutQuart',
     },
     interaction: {
       intersect: false,
-      mode: 'index' as const,
+      mode: 'index',
     },
   };
+
+  onMount(() => {
+    if (canvasElement) {
+      const config: ChartConfiguration<'line'> = {
+        type: 'line',
+        data: data as ChartData<'line'>,
+        options: chartOptions,
+      };
+      chartInstance = new Chart(canvasElement, config);
+    }
+  });
+
+  $effect(() => {
+    if (chartInstance) {
+      chartInstance.data = data as ChartData<'line'>;
+      chartInstance.update();
+    }
+  });
+
+  onDestroy(() => {
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  });
 </script>
 
 <div class="w-full" style="height: {height}px;" transition:fade={{ duration: 300 }}>
-  <Line {data} options={chartOptions} />
+  <canvas bind:this={canvasElement}></canvas>
 </div>
-

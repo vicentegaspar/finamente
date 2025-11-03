@@ -27,15 +27,17 @@
   let expandedFilters = $state<Set<string>>(new Set());
 
   $effect(() => {
-    exportStore.subscribe((state) => {
+    const unsubscribe = exportStore.subscribe((state) => {
       exportState = state;
     });
+    return () => unsubscribe();
   });
 
   $effect(() => {
-    walletStore.subscribeList((walletsList) => {
+    const unsubscribe = walletStore.subscribeList((walletsList) => {
       wallets = walletsList;
     });
+    return () => unsubscribe();
   });
 
   onMount(async () => {

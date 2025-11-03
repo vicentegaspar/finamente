@@ -10,7 +10,7 @@
     goto('/login');
   }
 
-  $: user = $authStore.user;
+  let user = $derived($authStore.user);
 </script>
 
 <header class="bg-light-bg-secondary dark:bg-dark-bg-secondary border-b border-light-bg-tertiary dark:border-dark-bg-tertiary sticky top-0 z-10">

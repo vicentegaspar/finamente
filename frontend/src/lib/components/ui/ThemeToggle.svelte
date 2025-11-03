@@ -2,7 +2,7 @@
 <script lang="ts">
   import { themeStore } from '$lib/stores';
   
-  $: theme = $themeStore;
+  let theme = $derived($themeStore);
   
   function toggleTheme() {
     themeStore.toggle();
